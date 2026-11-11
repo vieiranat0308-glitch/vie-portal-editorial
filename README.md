@@ -118,7 +118,8 @@ O portal é um app instalável (PWA), sem loja e sem custo: fica com o ícone da
 Em **Equipe Vie** → **Convidar**, escolha **Todos os clientes** (inclusive os que forem cadastrados depois) ou marque só os clientes daquela pessoa. O botão **Clientes** ao lado de cada pessoa muda isso depois.
 
 - Quem tem uma lista de clientes só vê e edita esses clientes (a checagem é no servidor) e só recebe as notificações deles.
-- Serviços, Equipe Vie, criar e excluir clientes ficam com quem vê todos os clientes.
+- Todos da equipe podem cadastrar clientes novos; quem tem lista passa a ver o cliente que criou.
+- Serviços, Equipe Vie e excluir clientes ficam com quem vê todos os clientes.
 
 ## Notificações no celular
 

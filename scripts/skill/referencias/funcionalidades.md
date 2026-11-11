@@ -3,7 +3,7 @@
 ## Duas áreas
 - **Equipe da agência** (admin): visão geral de todos os clientes do mês, filtro por serviço, página Serviços, Equipe, e cada cliente com todas as abas mais Acessos e Configurações.
 - **Cliente**: login exclusivo, só vê o próprio portal, só meses liberados, nunca as notas internas.
-- Equipe pode ter acesso a **todos os clientes** ou a **uma lista** (escolhida no convite ou no botão “Clientes”). Quem tem lista não mexe em Serviços, Equipe, nem cria/exclui clientes. A checagem é no servidor (`lib/base.js → exigirAcessoCliente`, `exigirEquipeCompleta`).
+- Equipe pode ter acesso a **todos os clientes** ou a **uma lista** (escolhida no convite ou no botão “Clientes”). Todos cadastram clientes novos (quem tem lista passa a ver o que criou); quem tem lista não mexe em Serviços, Equipe, nem exclui clientes. A checagem é no servidor (`lib/base.js → exigirAcessoCliente`, `exigirEquipeCompleta`).
 
 ## Serviços e abas
 `api/clientes.js → SERVICOS_PADRAO`. Cada serviço libera abas: `linha`, `cronograma`, `cronogramaVie` (divide o cronograma em “da agência” e “do cliente”), `aprovacao`, `ideias`, `evolucao`, `metricas`. Visão geral e Documentos aparecem sempre. Editável na tela Serviços.

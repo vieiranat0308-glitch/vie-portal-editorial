@@ -41,8 +41,8 @@ export default handler(async (req, res, usuario) => {
   exigirAdmin(usuario);
   const corpo = req.body || {};
 
+  // Qualquer pessoa da equipe cadastra cliente novo.
   if (req.method === 'POST') {
-    exigirEquipeCompleta(usuario);
     const base = corpo.exemplo ? exemploCliente : corpo;
     if (!String(base.nome || '').trim()) throw new HttpError(400, 'Informe o nome do cliente.');
     let novo = slugify(base.nome);
@@ -54,6 +54,11 @@ export default handler(async (req, res, usuario) => {
       await redis.set(keys.ideias(novo), exemploIdeias.map((i) => ({ ...i, id: novoId('i'), roteiro: i.roteiro || '', referencias: [], origem: 'vie', criadoEm: cliente.criadoEm })));
       await redis.set(keys.metricas(novo), exemploMetricas);
       await redis.set(keys.evolucao(novo), exemploEvolucao.map((r) => ({ ...r, id: novoId('r'), criadoEm: cliente.criadoEm })));
+    }
+    // Quem só vê alguns clientes passa a ver também o que acabou de criar.
+    if (Array.isArray(usuario.clientes)) {
+      const conta = await redis.hget(keys.usuarios, usuario.email);
+      if (conta) await redis.hset(keys.usuarios, { [usuario.email]: { ...conta, clientes: [...new Set([...(conta.clientes || []), novo])] } });
     }
     return res.status(200).json(comServicos(cliente));
   }

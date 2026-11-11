@@ -25,7 +25,7 @@ export async function painelDeAcessos(el, { alvo, nomeAlvo, usuario }) {
         <div class="lista-clientes"${todos ? ' hidden' : ''}>
           ${clientes.length ? clientes.map((c) => `<label><input type="checkbox" data-cliente="${esc(c.id)}"${!todos && selecionados.includes(c.id) ? ' checked' : ''}> <span class="bolinha" style="--cor:${esc(c.cor)}"></span>${esc(c.nome)}</label>`).join('') : '<p class="muted">Nenhum cliente cadastrado.</p>'}
         </div>
-        <p class="muted" style="font-size:12.5px">Quem não vê todos os clientes não mexe em Serviços nem na Equipe Vie, e não cria nem exclui clientes.</p>
+        <p class="muted" style="font-size:12.5px">Quem não vê todos os clientes pode cadastrar clientes novos (e passa a vê-los), mas não mexe em Serviços nem na Equipe Vie, e não exclui clientes.</p>
       </div>`;
   }
   function ligarEscolha(caixa) {
