@@ -68,6 +68,10 @@ Ler comentários exige a API oficial do Google com uma **conta de serviço** (gr
 
 No cronograma da Vie, o cartão “Conteúdo pronto no Drive” mostra se as legendas foram puxadas ou o que falta.
 
+### Banco de ideias em HTML
+
+No **Banco de ideias**, a equipe pode **Subir banco de ideias (HTML)**: o arquivo aparece dentro do portal (isolado, como o cronograma interativo), o cliente recebe um aviso no celular, e as caixinhas do HTML (`<label class="done"><input type="checkbox" data-key="…">`, como “Usada”) ficam salvas no portal, iguais em qualquer aparelho. As ideias cadastradas no portal continuam na aba **Ideias no portal** (e seguem alimentando o “Montar pela linha editorial”). **Substituir HTML** troca a versão mantendo as marcações; a lixeira remove o HTML.
+
 ### Linha editorial em PDF
 
 A estratégia que já está pronta em PDF (feita no Canva, por exemplo) pode ser enviada direto: abra o cliente → **Linha editorial** → **Subir PDF pronto**. O cliente vê todas as páginas dentro do portal (também no celular), com **Abrir em tela cheia** e **Baixar**. Para trocar, use **Substituir PDF**.

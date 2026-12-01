@@ -82,13 +82,15 @@ export default handler(async (req, res, usuario) => {
   await Promise.all(evolucao.flatMap((r) => r.prints || []).map(apagarArquivo));
   const editorial = await redis.get(keys.editorial(id));
   if (editorial?.pdf) await apagarArquivo(editorial.pdf.arquivoId);
+  const ideiasHtml = await redis.get(keys.ideiasHtml(id));
+  if (ideiasHtml) await apagarArquivo(ideiasHtml.arquivoId);
   const moodboards = (await redis.get(keys.moodboards(id))) || [];
   await Promise.all(moodboards.filter((m) => m.arquivo).map((m) => apagarArquivo(m.arquivo.id)));
   const crons = await Promise.all(meses.map((m) => redis.get(keys.cronograma(id, m))));
   await Promise.all(crons.flatMap((c) => [c?.interativo, c?.interativoVie]).filter(Boolean).map((a) => apagarArquivo(a.arquivoId)));
   await redis.del(
     keys.editorial(id), keys.ideias(id), keys.metricas(id), keys.documentos(id), keys.meses(id), keys.evolucao(id),
-    keys.moodboards(id), keys.sazonal(id), keys.producoes(id),
+    keys.moodboards(id), keys.sazonal(id), keys.producoes(id), keys.ideiasHtml(id),
     ...meses.map((m) => keys.cronograma(id, m)),
   );
   if (usuarios.length) await redis.hdel(keys.usuarios, ...usuarios.map((u) => u.email));
