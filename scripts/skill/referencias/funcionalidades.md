@@ -14,7 +14,8 @@
 - **Cronograma**: calendário, lista, prévia do feed, stories. Três jeitos de alimentar:
   1. montado no portal (“Montar pela linha editorial” + banco de ideias);
   2. **HTML interativo** pronto (o portal lê os posts sem IA: modelos “cronograma” e “roteiros de gravação”, em `lib/cronograma-html.js`; caixinhas Feito/Publicado/Gravado sincronizadas);
-  3. **pasta do Google Drive** (`lib/drive.js`): subpastas por data (22.10…), vídeo = reels, imagens = carrossel, “story” no nome = stories, Doc/.txt = legenda; confere sozinho a cada 10 min; arte trocada volta para aprovação.
+  3. **pasta do Google Drive** (`lib/drive.js`): subpastas por data (22.10…), vídeo = reels, imagens = carrossel, “story” no nome = stories, legenda = comentários das fotos no Drive (precisa da conta de serviço `GOOGLE_SERVICE_ACCOUNT`) ou Doc/.txt; confere sozinho a cada 10 min; arte trocada volta para aprovação.
+- **Box de legenda** em cada conteúdo (entre o conteúdo e os comentários); a equipe edita e salva ali, e a edição fica valendo nas releituras.
 - **Aprovação**: Aprovado / Alterar em cada conteúdo; num HTML, aprovação do mês inteiro; botão **Aprovar tudo** no topo (conteúdos, HTMLs, moodboards e datas sazonais).
 - **Moodboard** (`api/planejamento.js?tipo=moodboard`): roteiro de gravação em PDF (visor embutido), Word ou link, com aprovação, nova versão e conversa.
 - **Calendário sazonal** (`tipo=sazonal`): datas com ação de marketing para aprovar; sugestões dos próximos 12 meses em `public/js/paginas/sazonal.js → datasSugeridas` (ajuste a lista ao nicho).

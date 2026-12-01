@@ -303,13 +303,18 @@ export async function render(el, ctx) {
     const d = driveDaTrilha();
     if (!d) return '';
     const meses = (d.outrosMeses || []).map((m) => nomeDoMes(m).toLowerCase().replace(' ', ' de ')).join(' e ');
+    // Legendas vêm dos comentários das fotos no Drive (precisa da conta de serviço do Google).
+    const legendas = !admin ? ''
+      : d.legendas === 'ok' ? ' Legendas puxadas dos comentários das fotos no Drive.'
+        : d.legendas === 'sem-conta' ? ' <b>As legendas dos comentários das fotos ainda não estão ligadas:</b> falta configurar a conta de serviço do Google na Vercel (GOOGLE_SERVICE_ACCOUNT).'
+          : d.legendas ? ` <b style="color:var(--s-ajuste)">Legendas: ${esc(d.legendas)}</b>` : '';
     const outros = admin && d.outrosMeses?.length ? ` <b>${d.foraDoMes} ${d.foraDoMes === 1 ? 'conteúdo é' : 'conteúdos são'} de ${meses}:</b> ligue a mesma pasta também ${d.outrosMeses.length === 1 ? 'nesse mês' : 'nesses meses'}.` : '';
     return `
       <div class="cartao cartao-drive">
         <div style="flex:1;min-width:220px">
           <span class="mono">Conteúdo pronto no Drive</span>
           <p class="muted" style="font-size:13.5px;margin-top:4px">${admin
-            ? `${d.total} ${d.total === 1 ? 'conteúdo' : 'conteúdos'} lidos das pastas em ${esc(quando(d.lidaEm))}. Subiu ou trocou arte no Drive? Clique em “Atualizar do Drive” (o portal também confere sozinho a cada 10 minutos). O que já foi aprovado continua, e arte trocada volta para aprovação.${outros}${d.erro ? ` <b style="color:var(--s-ajuste)">Última conferência: ${esc(d.erro)}</b>` : ''}`
+            ? `${d.total} ${d.total === 1 ? 'conteúdo' : 'conteúdos'} lidos das pastas em ${esc(quando(d.lidaEm))}. Subiu ou trocou arte no Drive? Clique em “Atualizar do Drive” (o portal também confere sozinho a cada 10 minutos). O que já foi aprovado continua, e arte trocada volta para aprovação.${legendas}${outros}${d.erro ? ` <b style="color:var(--s-ajuste)">Última conferência: ${esc(d.erro)}</b>` : ''}`
             : 'Cada conteúdo abaixo mostra a arte ou o vídeo pronto. Abra para aprovar ou pedir ajuste.'}</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">

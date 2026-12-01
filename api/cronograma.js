@@ -3,7 +3,7 @@ import {
 } from '../lib/base.js';
 import { salvarArquivo, lerArquivo, apagarArquivo } from '../lib/arquivos.js';
 import { lerCronogramaHtml, SCRIPT_PONTE, VERSAO_LEITURA } from '../lib/cronograma-html.js';
-import { lerConteudosDoDrive, idDaPasta, ErroDrive } from '../lib/drive.js';
+import { lerConteudosDoDrive, idDaPasta, ErroDrive, emailDaContaDeServico } from '../lib/drive.js';
 import { avisarCliente, avisarEquipe } from '../lib/push.js';
 import { FORMATOS, STATUS, STATUS_DO_CLIENTE, gerarEsqueleto, nomeDoMes } from '../public/js/regras.js';
 
@@ -131,7 +131,9 @@ export default handler(async (req, res, usuario) => {
       if (i >= 0) {
         const anterior = doc.posts[i];
         // Editar um conteúdo lido do HTML mantém a ligação com a caixinha dele.
-        const doHtml = Object.fromEntries(['chaveHtml', 'marcaHtml', 'chaveDrive', 'midia', 'origem'].filter((k) => anterior[k]).map((k) => [k, anterior[k]]));
+        const doHtml = Object.fromEntries(['chaveHtml', 'marcaHtml', 'chaveDrive', 'midia', 'origem', 'legendaEditada'].filter((k) => anterior[k]).map((k) => [k, anterior[k]]));
+        // Legenda mudada à mão num conteúdo do Drive ou do HTML fica valendo nas próximas leituras.
+        if (anterior.origem && anterior.legenda !== limpo.legenda) doHtml.legendaEditada = true;
         doc.posts[i] = { ...limpo, ...doHtml, comentarios: anterior.comentarios || [], statusPor: anterior.status === limpo.status ? anterior.statusPor : undefined };
       }
       else doc.posts.push({ ...limpo, comentarios: [] });
@@ -270,6 +272,15 @@ export default handler(async (req, res, usuario) => {
       break;
     }
 
+    // Legenda escrita direto no conteúdo (fica valendo mesmo se o Drive ou o HTML forem lidos de novo).
+    case 'legenda': {
+      exigirAdmin(usuario);
+      if (!post) throw new HttpError(404, 'Conteúdo não encontrado.');
+      post.legenda = texto(corpo.legenda, 5000);
+      post.legendaEditada = true;
+      break;
+    }
+
     case 'comentar': {
       if (!post) throw new HttpError(404, 'Conteúdo não encontrado.');
       if (!admin && doc.status !== 'publicado') throw new HttpError(403, 'Este cronograma ainda não foi liberado.');
@@ -354,6 +365,9 @@ async function lerDoDrive(doc, clienteId, trilha, pasta) {
       : 'Não encontrei artes nem vídeos nessa pasta. Confira se é a pasta do mês e se ela está compartilhada como “Qualquer pessoa com o link”.');
   }
   aplicarDrive(doc, lido.posts, new Date().toISOString(), trilha, pasta);
+  // Como foi a leitura das legendas (comentários das fotos): 'ok', 'sem-conta' ou o motivo do erro.
+  doc[TRILHAS[trilha].drive].legendas = lido.legendas;
+  doc[TRILHAS[trilha].drive].contaServico = emailDaContaDeServico();
 }
 
 // Quem abre o mês vê o que entrou no Drive depois (no máximo a cada 10 minutos).
@@ -397,7 +411,8 @@ function aplicarDrive(doc, lidos, quando, trilha, pasta) {
       titulo: texto(p.titulo, 300),
       gancho: '',
       roteiro: '',
-      legenda: texto(p.legenda, 5000),
+      legenda: antes?.legendaEditada ? antes.legenda : texto(p.legenda, 5000),
+      ...(antes?.legendaEditada ? { legendaEditada: true } : {}),
       referencias: [],
       midia,
       notaInterna: antes?.origem === 'drive' ? antes.notaInterna || '' : '',
@@ -484,7 +499,8 @@ function aplicarLeitura(doc, lidos, pilares, quando, trilha = 'cliente', { mante
       titulo: texto(p.titulo, 300),
       gancho: texto(p.gancho, 2000),
       roteiro: texto(p.roteiro, 10000),
-      legenda: texto(p.legenda, 5000),
+      legenda: antes?.legendaEditada ? antes.legenda : texto(p.legenda, 5000),
+      ...(antes?.legendaEditada ? { legendaEditada: true } : {}),
       referencias: (p.referencias || []).slice(0, 20).map((r) => ({ rotulo: texto(r.rotulo, 80), url: texto(r.url, 1000) })),
       notaInterna: antes?.notaInterna || '',
       status,

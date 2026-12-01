@@ -54,6 +54,20 @@ No **Cronograma da Vie**, o botão **Ligar pasta do Drive** recebe o link da pas
 - A pasta precisa estar compartilhada como **“Qualquer pessoa com o link”** (Leitor). Pasta com datas do mês seguinte: ligue a mesma pasta também no outro mês.
 - Opcional: a variável `GOOGLE_API_KEY` (chave gratuita do Google Cloud com a Drive API ativada) faz a leitura pela API oficial do Google. Sem ela, o portal lê a página pública da pasta.
 
+### Legenda dos posts: comentários das fotos no Drive
+
+Cada conteúdo tem um **box de legenda** entre o conteúdo e os comentários. A legenda vem dos **comentários das fotos no Drive** (os comentários das fotos do post, na ordem das fotos, sem repetir). Sem comentário, vale o Google Doc ou .txt da pasta do dia. A equipe também pode escrever ou corrigir a legenda direto no box (**Salvar legenda**); a legenda salva no portal fica valendo mesmo depois de ler o Drive de novo.
+
+Ler comentários exige a API oficial do Google com uma **conta de serviço** (grátis, configuração única):
+1. Em console.cloud.google.com, crie um projeto (ex.: “Portal Vie”).
+2. *APIs e serviços → Biblioteca* → **Google Drive API** → **Ativar**.
+3. *IAM e administrador → Contas de serviço* → **Criar conta de serviço** (ex.: portal-drive) → Concluir (não precisa de papel).
+4. Abra a conta criada → *Chaves* → **Adicionar chave → Criar nova chave → JSON**. Um arquivo é baixado.
+5. Na Vercel, *Settings → Environment Variables*: `GOOGLE_SERVICE_ACCOUNT` com **todo o conteúdo** desse arquivo JSON. Faça um Redeploy.
+6. No Drive, compartilhe a pasta que guarda as pastas dos clientes (ex.: “Conteúdos p/ aprovação”) com o e-mail da conta de serviço (termina em `iam.gserviceaccount.com`) como **Comentador**. Mantenha também “Qualquer pessoa com o link” como Leitor, para as artes aparecerem para o cliente.
+
+No cronograma da Vie, o cartão “Conteúdo pronto no Drive” mostra se as legendas foram puxadas ou o que falta.
+
 ### Linha editorial em PDF
 
 A estratégia que já está pronta em PDF (feita no Canva, por exemplo) pode ser enviada direto: abra o cliente → **Linha editorial** → **Subir PDF pronto**. O cliente vê todas as páginas dentro do portal (também no celular), com **Abrir em tela cheia** e **Baixar**. Para trocar, use **Substituir PDF**.

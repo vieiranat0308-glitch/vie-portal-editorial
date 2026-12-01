@@ -97,11 +97,18 @@ export async function abrirPost({ ctx, mes, post, aoMudar, editar = false }) {
       </div>
       ${p.gancho ? `<div class="secao-post"><span class="mono">${p.formato === 'carrossel' || p.formato === 'estatico' ? 'Capa' : 'Gancho · fala de abertura'}</span><p class="citacao">“${esc(p.gancho)}”</p></div>` : ''}
       ${p.roteiro ? `<div class="secao-post"><span class="mono">Roteiro · direcionamento</span><div class="texto">${esc(p.roteiro)}</div></div>` : ''}
-      ${p.legenda ? `<div class="secao-post"><span class="mono" style="display:flex;align-items:center">Legenda <button class="btn fantasma peq" data-copiar-legenda style="margin-left:auto">${icones.copiar}Copiar</button></span><div class="texto">${esc(p.legenda)}</div></div>` : ''}
       ${p.referencias?.length ? `<div class="secao-post"><span class="mono">Referências</span><div style="display:flex;gap:8px;flex-wrap:wrap">${p.referencias.map((r) => `<a class="btn claro peq" href="${esc(r.url)}" target="_blank" rel="noopener">${icones.link}${esc(r.rotulo)}</a>`).join('')}</div></div>` : ''}
       ${ctx.admin && p.notaInterna ? `<div class="secao-post"><span class="mono">Nota interna · só a Vie vê</span><div class="texto" style="background:var(--surface)">${esc(p.notaInterna)}</div></div>` : ''}
+      <div class="secao-post caixa-legenda">
+        <span class="mono" style="display:flex;align-items:center;gap:8px">Legenda
+          ${p.legenda ? `<button class="btn fantasma peq" data-copiar-legenda style="margin-left:auto">${icones.copiar}Copiar</button>` : ''}</span>
+        ${ctx.admin ? `
+          <textarea class="entrada" data-legenda rows="6" placeholder="Escreva a legenda do post…">${esc(p.legenda || '')}</textarea>
+          <div><button class="btn claro peq" data-salvar-legenda>Salvar legenda</button></div>`
+          : p.legenda ? `<div class="texto">${esc(p.legenda)}</div>` : '<p class="muted" style="font-size:14px">A legenda deste conteúdo ainda não foi escrita.</p>'}
+      </div>
       <div class="secao-post">
-        <span class="mono">Conversa sobre este conteúdo</span>
+        <span class="mono">Comentários</span>
         ${(p.comentarios || []).map((c) => `
           <div class="comentario${c.admin ? ' vie' : ''}">
             <div class="quem"><b>${esc(c.nome)}</b>${c.admin ? '<span>· Vie</span>' : ''}<span style="margin-left:auto">${esc(quando(c.em))}</span></div>
@@ -123,6 +130,18 @@ export async function abrirPost({ ctx, mes, post, aoMudar, editar = false }) {
     corpo.querySelector('[data-status-admin]')?.addEventListener('change', (e) => mudarStatus(e.target.value));
     corpo.querySelector('[data-ajuste]')?.addEventListener('click', pedirAjuste);
     corpo.querySelector('[data-copiar-legenda]')?.addEventListener('click', () => copiar(p.legenda));
+    corpo.querySelector('[data-salvar-legenda]')?.addEventListener('click', async (e) => {
+      e.target.disabled = true;
+      try {
+        const doc = await enviar({ acao: 'legenda', postId: p.id, legenda: corpo.querySelector('[data-legenda]').value });
+        atual = doc.posts.find((x) => x.id === p.id);
+        aviso('Legenda salva.');
+        mostrar();
+      } catch (err) {
+        falhou(err);
+        e.target.disabled = false;
+      }
+    });
     corpo.querySelector('[data-comentar]').onclick = async () => {
       const texto = corpo.querySelector('[data-comentario]').value.trim();
       if (!texto) return;
